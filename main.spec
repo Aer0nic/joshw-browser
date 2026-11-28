@@ -21,7 +21,7 @@ if not IS_WINDOWS:
 player_modules = [
     'arcade_player', 'neobae_player', 'vgmstream_player', 'sid_player', 'usf_player',
     'gsf_player', 'twosf_player', 'psf_player', 'gme_player', 'mpv_player',
-    'psf_ctypes', 'players', 'player_launcher', 'platform_support', 'windows_setup',
+    'hoot_player', 'hoot_backend', 'psf_ctypes', 'players', 'player_launcher', 'platform_support', 'windows_setup',
     'player_core', 'player_ipc', 'media_session', 'library', 'exporter', 'now_playing',
 ]
 hiddenimports = ['PIL._tkinter_finder', 'sounddevice', '_cffi_backend', 'mido',

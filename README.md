@@ -66,6 +66,7 @@ The first time the app starts, it walks you through two steps:
 - **Stream:** double-click a file (or select it and press Enter) and choose **Stream**. It downloads to a temporary folder and opens in the matching player, with the rest of the folder as its playlist.
 - **Several files at once (VGMusic Siterip and Chiptune):** select multiple `.mid` files or tracker modules, then press Enter or right-click one of them. **Stream** downloads them all and opens them together as one playlist (VGMusic in the MIDI player, Chiptune in the mpv player), which moves on to the next track when each one ends; **Download** saves them as usual.
 - **Archives** (`.7z`, `.zip`, `.tar`, `.gz`, `.bz2`) are extracted automatically and a file browser opens on the result, so you can choose what to play.
+- **Hoot sets** (the `.zip` files in the Hoot archive's system folders, such as `pc98/`, `X68k/` or `roms/`) aren't extracted: on Linux they open straight in the [hoot player](#the-hoot-player). The Hoot archive's VGM packs (`!MDScene_Arcade_VGM`) are extracted as usual and play in the GME player.
 - **Stream Random!** picks a random track from the current archive, with a dice-roll animation (**Roll Again!** before accepting if you like). Tick **in all indexes!** to pick from every archive; **Options → Choose Random Stream Domains...** limits which archives are used.
 - **Download:** **Download Selected File(s)** (Shift/Ctrl-click to select several) or **Download Every File Here** for the whole folder. Before a folder download you see the total size, and a warning if the drive may not have enough space. **Stop** cancels.
 - **Default download location:** tick **Set Default Download Location** and choose a folder to skip the save prompt. Recent destinations are remembered.
@@ -121,6 +122,19 @@ Every player has:
 | mpv | `.mp3`, `.ogg`, `.flac`, `.wav`, `.m4a`, `.opus`, `.xma`, ... | mpv. |
 | mpv (tracker modules) | `.mod`, `.xm`, `.it`, `.s3m`, `.mptm`, `.mo3`, `.med`, `.stm`, `.imf`, `.dsm`, `.669`, `.mtm`, `.okt`, `.ult`, ... | mpv with libopenmpt. |
 | mpv (AHX / HivelyTracker) | `.ahx`, `.hvl` | Rendered to WAV by `hvl2wav` (a second or so), then played by mpv. |
+| hoot (Linux) | Hoot archive sets (`.zip`) | hoot under Wine, hidden. Lists every song of the set. See [below](#the-hoot-player). |
+
+### The hoot player
+
+The [Hoot archive](http://hoot.joshw.info/) holds about 6,500 sets for [hoot](https://dmpsoft.s17.xrea.com/hoot/), DMP SOFT's sound emulator: PC-98, PC-88, PC-88VA, X68000, X1, FM-7, FM Towns, MSX, PC/AT, Mega Drive, SG-1000, Pico, ZX Spectrum and arcade boards. A set is the game's own music data, so it needs hoot's emulated hardware and driver to play.
+
+hoot is a Windows program. The only published source is a 2001 snapshot that covers about 55 of these sets, so on Linux the player runs the current hoot release under **Wine**, with its window hidden, and drives it through hoot's remote-control interface. You only ever see the player window, which works like the others: song list with titles from hoot's game lists, Prev / Next, Play/Pause, Stop, Random, Loop forever, volume, history, Now Playing, media keys and MPRIS.
+
+- **First use:** the player sets hoot up by itself (about 2 minutes, shown in the window): it downloads hoot and the Hoot archive's game lists, creates a private Wine prefix in `~/.config/joshw/hoot/` (about 1.4 GB, mostly Wine's own files) and installs the Visual C++ runtime hoot needs into it. **Install Dependencies** does the same, and installs Wine and 7-Zip. To do it by hand: `sudo apt install wine p7zip-full` (or your distribution's equivalent), then `python3 hoot_backend.py --setup`.
+- **Song length:** hoot songs have no length information and most loop forever, so each song plays for 3 minutes and fades out, then the next one starts. **Set length / fade...** on a song's right-click menu changes that per song; **Loop forever** keeps the current song playing.
+- **Not available:** seeking (hoot emulates in real time and can't jump; clicking the start of the seek bar restarts the song) and WAV/FLAC export.
+- **One at a time:** there is one hoot, so opening a second hoot player window takes it over and the first one stops.
+- **Coverage:** 6,527 of the archive's 6,549 sets have a song list in hoot's game lists. The other 22 can't be played.
 
 ## Now Playing, tray icon and media keys
 
@@ -172,7 +186,7 @@ Right-click a track in a player's playlist for:
 | Sony | PlayStation (`.psf`), PlayStation 2 (`.psf2`), PlayStation 3, 4 and 5, PSP, Vita |
 | Sega | Sega CD / Mega Drive (`.vgm`, `.vgz`, `.gym`), Saturn (`.ssf`), Dreamcast (`.dsf`) |
 | Microsoft | Xbox, Xbox 360 (`.xma`, `.xmd`) |
-| Others | 3DO, WonderSwan (`.wsr`), PC Engine (`.hes`), Neo Geo, FM Towns, MSX (`.kss`), C64 (`.sid`), Arcade (VGMRips `.vgz`), Chiptune (The Mod Archive: `.xm`, `.mod`, `.it`, `.s3m`, `.mptm`, `.ahx`, ...), Hoot, PC, S98, VGMusic (`.mid`), Other Assorted Systems |
+| Others | 3DO, WonderSwan (`.wsr`), PC Engine (`.hes`), Neo Geo, FM Towns, MSX (`.kss`), C64 (`.sid`), Arcade (VGMRips `.vgz`), Chiptune (The Mod Archive: `.xm`, `.mod`, `.it`, `.s3m`, `.mptm`, `.ahx`, ...), Hoot (hoot sets, `.zip`; Linux), PC, S98, VGMusic (`.mid`), Other Assorted Systems |
 
 Some archives contain formats that don't have a player here yet (such as `.3sf`, `.ssf` and `.dsf`). You can still browse, search and download them.
 
@@ -239,6 +253,7 @@ To update the bundled backends, run `python tools/fetch_windows_deps.py` on a Li
    | `hvl2wav` | [pete-gordon/hivelytracker](https://github.com/pete-gordon/hivelytracker) | AHX/HivelyTracker renderer, needed for `.ahx` and `.hvl` files. |
 
 3. Downloads the FluidR3 GM soundfont for MIDI and the C64 ROMs for sidplayfp.
+4. Installs Wine and 7-Zip (in their own step, so a failure there doesn't stop the rest: on Arch, Wine needs the `multilib` repository) and sets up [hoot](#the-hoot-player) with `hoot_backend.py --setup`.
 
 The PSF engine (`libaosdk.so`) is already in `assets/libraries/`, so it needs no building. It is built from the same `aosdk_wrapper.c` as the Windows DLL.
 
@@ -266,6 +281,7 @@ Everything is kept in one folder: `~/.config/joshw/` on Linux, `Documents\joshw\
 | `art/` | Cached box art |
 | `temp_extracted/` | Streamed files (deleted on exit) |
 | `players/` | Registration files of running players |
+| `hoot/` | hoot (Linux): the program and game lists (`app/`), its Wine prefix (`prefix/`) and the song index (`index.json`) |
 
 ## Project layout
 
@@ -278,6 +294,7 @@ Everything is kept in one folder: `~/.config/joshw/` on Linux, `Documents\joshw\
 | `library.py` | Play history, overrides, new-entry tracking, game name parsing, box art lookup |
 | `player_launcher.py`, `players.py` | Choosing and starting the right player; shared player widgets and volume |
 | `*_player.py` | One file per player |
+| `hoot_backend.py` | hoot setup (download, game-list merge, Wine prefix), song index and remote control of the hidden hoot |
 | `player_core.py`, `player_ipc.py`, `media_session.py` | Shared player engine, player-to-player control, media keys and MPRIS |
 | `now_playing.py` | Now Playing window and tray icon |
 | `exporter.py` | WAV/FLAC export |

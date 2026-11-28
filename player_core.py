@@ -26,6 +26,8 @@ seek_to_position). A player can refine this by defining:
   core_track_for_index(i)-> path for playlist row i
   core_handles_overrides = True   (it applies length/fade overrides itself)
   core_restart_current() -> restart the current track (after an override change)
+  core_describe(track)   -> dict(title, artist, album, year, system) for a track
+                            whose file has no readable tags (hoot sets)
 """
 import atexit
 import os
@@ -249,6 +251,16 @@ class PlayerCore:
         """title / artist / album (game) for a track, cached."""
         if track in self._tag_cache:
             return self._tag_cache[track]
+        if hasattr(self.w, "core_describe"):
+            try:
+                custom = self.w.core_describe(track)
+            except Exception:
+                custom = None
+            if custom:
+                info = {"title": "", "artist": "", "album": "", "year": "", "system": None}
+                info.update(custom)
+                self._tag_cache[track] = info
+                return info
         plain = _plain_path(track)
         ext = os.path.splitext(plain)[1].lower()
         game = library.parse_game_folder(library.game_folder_name(plain))

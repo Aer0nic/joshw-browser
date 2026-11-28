@@ -39,6 +39,11 @@ MPV_EXTS = {".mp3", ".ogg", ".flac", ".wav", ".m4a", ".aac", ".opus", ".wma", ".
 def player_script_for(audio_file):
     """Return the player script name that handles this file's extension."""
     ext = os.path.splitext(audio_file)[1].lower()
+    if ext == ".zip":
+        # A Hoot archive set (game data emulated by hoot under Wine)
+        from hoot_backend import looks_like_hoot_set
+        if looks_like_hoot_set(audio_file):
+            return "hoot_player.py"
     if ext == ".vgz":
         return "arcade_player.py"
     if ext in NEOBAE_EXTS:
@@ -77,6 +82,7 @@ PLAYER_CLASSES = {
     "psf_player.py": ("psf_player", "PSFPlayerWindow"),
     "gme_player.py": ("gme_player", "GMEPlayerWindow"),
     "mpv_player.py": ("mpv_player", "MPVPlayerWindow"),
+    "hoot_player.py": ("hoot_player", "HootPlayerWindow"),
 }
 
 

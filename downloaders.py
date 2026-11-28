@@ -161,6 +161,16 @@ def check_and_download_sid_firmware():
     except Exception:
         pass
 
+# Installed in their own (non-fatal) step: Wine runs hoot for the Hoot archive,
+# 7-Zip unpacks hoot when it is set up
+HOOT_PACKAGES = {
+    "apt": ["wine", "p7zip-full"],
+    "dnf": ["wine", "p7zip", "p7zip-plugins"],
+    "pacman": ["wine", "p7zip"],
+    "zypper": ["wine", "p7zip"],
+}
+
+
 def get_package_manager_info():
     import shutil
     
@@ -331,6 +341,11 @@ class InstallDependenciesWorker:
             script_lines.append("    *)")
             script_lines.append(f"        {self.update_cmd}")
             script_lines.append(f"        {self.install_cmd} {' '.join(self.pkgs)}")
+            # Wine + 7-Zip for the hoot player. Separate and non-fatal: on Arch,
+            # wine needs the multilib repository enabled.
+            hoot_pkgs = HOOT_PACKAGES.get(self.pm_name, HOOT_PACKAGES["apt"])
+            script_lines.append(f"        {self.install_cmd} {' '.join(hoot_pkgs)} "
+                                "|| echo 'WARNING: could not install Wine/7-Zip (the hoot player needs them)'")
             script_lines.append("        ;;")
             script_lines.append("esac")
 
@@ -587,6 +602,16 @@ class InstallDependenciesWorker:
             basic_file = sidplayfp_dir / "basic"
             if not basic_file.exists():
                 script_lines.append(f"wget -O \"{basic_file}\" https://www.zimmers.net/anonftp/pub/cbm/firmware/computers/c64/basic.901226-01.bin || true")
+
+            # 7b. hoot (Hoot archive player): downloads hoot and sets up its Wine
+            #     prefix. From a PyInstaller build the player does this itself
+            #     the first time a hoot set is played.
+            hoot_script = config.resource_path("hoot_backend.py")
+            if not getattr(sys, "frozen", False) and Path(hoot_script).exists():
+                script_lines.append("echo 'Setting up hoot (Hoot archive player, runs under Wine)...'")
+                script_lines.append(
+                    f"\"{sys.executable}\" \"{hoot_script}\" --setup "
+                    "|| echo 'WARNING: hoot setup failed (it is retried when you play a Hoot set)'")
 
             # 8. Cleanup temp directory
             script_lines.append(f"rm -rf \"{temp_build_dir}\"")

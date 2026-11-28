@@ -52,7 +52,8 @@ class ExportError(Exception):
 
 def can_export(src):
     ext = os.path.splitext(str(src).rsplit("#", 1)[0])[1].lower()
-    return ext not in (".xmi", ".m3u")
+    # .zip: hoot sets, which hoot only plays in real time
+    return ext not in (".xmi", ".m3u", ".zip")
 
 
 def export_track(src, out_path, fmt="wav", progress=None, stop_event=None, subtrack=None,

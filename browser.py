@@ -21,6 +21,7 @@ from collections import defaultdict
 from config import DOMAINS, get_cache_directory, get_cache_path, get_temp_directory, USER_AGENT, format_size, resource_path, apply_global_font_scale
 from network import fetch_directory, get_entries_from_domain_entries, get_size_from_domain_entries, remote_filename, remote_folder_name, safe_filename, unique_path
 from players import ExtractedFilesBrowserWindow, get_vgmstream_path
+from hoot_backend import is_hoot_set_url
 from index_updater import update_domain_index
 from release_feed import find_unindexed_releases, mark_seen
 import library
@@ -1368,6 +1369,8 @@ class JoshWBrowser(BrowserFeaturesMixin, tb.Window):
             deps.append(("mpv", "mpv", "mpv"))
             deps.append(("7-Zip", "7z", "7z"))
             deps.append(("Game Music Emu (libgme)", "libgme", "libgme"))
+        else:
+            deps.append(("hoot (Hoot archive, via Wine)", "hoot", "hoot/installed.txt"))
 
         for display_name, key, bin_name in deps:
             if IS_WINDOWS:
@@ -2478,6 +2481,13 @@ class JoshWBrowser(BrowserFeaturesMixin, tb.Window):
                 messagebox.showerror("mpv Not Found", "mpv not found!")
                 return
 
+        if script == "hoot_player.py" and IS_WINDOWS:
+            messagebox.showinfo("hoot Player", "The hoot player currently runs on Linux only.\n\n"
+                                "On Windows, open this set with hoot itself:\n"
+                                "https://dmpsoft.s17.xrea.com/hoot/")
+            return
+        # hoot_player.py sets hoot up itself the first time (it shows progress)
+
         if script == "gme_player.py":
             # GME builds its own subtrack playlist from a generated .m3u
             from gme_player import generate_gme_m3u_if_needed
@@ -3209,12 +3219,17 @@ class JoshWBrowser(BrowserFeaturesMixin, tb.Window):
         filename = remote_filename(url, default="archive_file")
         ext = os.path.splitext(filename)[1].lower()
         compressed_exts = {".7z", ".zip", ".tar", ".gz", ".bz2"}
+        # Hoot archive sets are .zip files hoot reads as they are: no extracting
+        # (Linux: the hoot player. Windows keeps extracting them.)
+        hoot_set = not IS_WINDOWS and is_hoot_set_url(url)
 
-        if ext not in compressed_exts:
+        if ext not in compressed_exts or hoot_set:
             # Keep the remote folder name (usually the game): players build
             # their playlist from the folder, and history/overrides/game info
             # identify tracks as "<folder>/<file>"
             parent = remote_folder_name(url) or _query_site_folder(url)
+            if hoot_set:
+                temp_dir = os.path.join(temp_dir, "hoot_sets")
             out_dir = os.path.join(temp_dir, parent) if parent else temp_dir
             os.makedirs(out_dir, exist_ok=True)
             output_path = os.path.join(out_dir, filename)

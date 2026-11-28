@@ -126,6 +126,26 @@ HivelyTracker (hvl2wav)
   Dexter/Abyss
   License: BSD-3-Clause
 
+hoot (DMP SOFT and the hoot development team)
+  Hoot archive playback: PC-98, PC-88, X68000, MSX, FM-7, X1, arcade and other
+  sets. Not bundled: hoot_backend.py downloads the official release on first
+  use and runs it under Wine (hootclient.exe is copied with its result message
+  box call patched out, so commands don't wait for a click).
+  https://dmpsoft.s17.xrea.com/hoot/
+  Game lists (xml2/ etc.) from the hoot pack on http://hoot.joshw.info/
+  License: no open-source license; distributed by its authors as free,
+  without warranty. Its 2001 reference source is "free for non-commercial
+  purpose". hoot includes fmgen, MAME cores, emu2413, ymfm, zlib, Zstandard
+  and FlatBuffers under their own licenses (see hoot.txt in its release).
+
+Wine
+  Runs hoot on Linux.
+  https://www.winehq.org
+  License: LGPL-2.1-or-later
+  Linux: system package. Microsoft Visual C++ 2015-2022 Redistributable
+  (mfc140.dll, needed by hoot) is downloaded from Microsoft into hoot's own
+  Wine prefix under Microsoft's license terms.
+
 libopenmpt (via FFmpeg in mpv)
   Tracker module playback (MOD, XM, IT, S3M, MPTM, MO3, MED, ...).
   https://lib.openmpt.org
